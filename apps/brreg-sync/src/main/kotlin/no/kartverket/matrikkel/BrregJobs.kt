@@ -70,7 +70,7 @@ fun CoroutineScope.startVirksomhetSyncJob(services: Services): Job {
         response.records.map {
             val hendelse = requireNotNull(it.value)
             when (hendelse.endringstype) {
-                Brreg.HendelseType.SLETTING, Brreg.HendelseType.FJERNING -> {
+                Brreg.HendelseType.SLETTING, Brreg.HendelseType.FJERNET -> {
                     services.virksomhetProducer.send(
                         ProducerRecord(
                             key = hendelse.organisasjonsnr,

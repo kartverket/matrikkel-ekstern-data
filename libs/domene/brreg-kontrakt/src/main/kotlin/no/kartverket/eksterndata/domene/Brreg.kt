@@ -47,7 +47,7 @@ object Brreg {
         NY,
         ENDRING,
         SLETTING,
-        FJERNING;
+        FJERNET;
 
         companion object {
             fun parse(value: String): HendelseType {
@@ -56,7 +56,7 @@ object Brreg {
                     "Ny" -> NY
                     "Endring" -> ENDRING
                     "Sletting" -> SLETTING
-                    "Fjerning" -> FJERNING
+                    "Fjernet" -> FJERNET
                     else -> error("Ukjent hendelsetype fra BRREG: $value")
                 }
             }
