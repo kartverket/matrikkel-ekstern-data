@@ -89,6 +89,7 @@ class KafkaStoredValue<T : Comparable<T>>(
                             localCopies.setMax(record.key, newValue)
                         }
                     }
+                    consumer.commitSync()
                 }
                     .onFailure { exception ->
                         if (exception is CancellationException) throw exception
