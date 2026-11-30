@@ -107,7 +107,8 @@ class KafkaSimulator {
     val consumer = mockk<MessageConsumer<String, Long>>()
     val producer = mockk<MessageProducer<String, Long>>()
     private var currentSequence = 1
-    private var currentOffset = 0
+    private var committedOffset = 0
+    private var deliveredOffset = 0
     private val topic = mutableListOf<ConsumerRecord<String, Long>>()
     private var seekError = 0
 
@@ -117,13 +118,14 @@ class KafkaSimulator {
 
         coEvery { consumer.pollOrThrow(maxRecords = any(), timeout = any()) } answers {
             val maxRecords = (it.invocation.args.firstOrNull() as Int?) ?: 100
-            if (topic.isEmpty()) {
-                ConsumerRecords(topic = "topic", records = emptyList())
-            } else {
-                val records = topic.subList(currentOffset, minOf(currentOffset + maxRecords, topic.size))
-                currentOffset = minOf(currentOffset + maxRecords, topic.size)
-                ConsumerRecords(topic = "topic", records)
-            }
+            val end = minOf(committedOffset + maxRecords, topic.size)
+            val records = topic.subList(committedOffset, end).toList()
+            deliveredOffset = end
+            ConsumerRecords(topic = "topic", records)
+        }
+
+        coEvery { consumer.commitSync() } answers {
+            committedOffset = deliveredOffset
         }
 
         coEvery { consumer.seekOrThrow(any<Long>()) } answers {
@@ -131,7 +133,8 @@ class KafkaSimulator {
             if (seekError-- > 0) {
                 throw MessageConsumer.LockedTopicException("")
             }
-            currentOffset = offset.toInt()
+            committedOffset = offset.toInt()
+            deliveredOffset = offset.toInt()
         }
 
         coEvery { producer.send(any()) } answers { call ->
