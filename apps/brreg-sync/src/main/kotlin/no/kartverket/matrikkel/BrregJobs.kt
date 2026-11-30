@@ -92,6 +92,7 @@ fun CoroutineScope.startVirksomhetSyncJob(services: Services): Job {
 
         services.hendelseConsumer.commitSync()
 
+        logger.info("Publiserte ${response.records.size} oppdaterte virksomheter")
         when (harFlere) {
             true -> JobStatus.RERUN_AT_ONCE
             false -> JobStatus.WAIT
