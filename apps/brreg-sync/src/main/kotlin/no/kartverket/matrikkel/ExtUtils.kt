@@ -5,4 +5,4 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 
-fun Clock.currentDate(): LocalDate = this.todayIn(TimeZone.of("Oslo/Europe"))
+fun Clock.currentDate(): LocalDate = this.todayIn(TimeZone.of("Europe/Oslo"))
