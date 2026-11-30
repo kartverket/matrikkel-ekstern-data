@@ -116,7 +116,7 @@ class KafkaSimulator {
         coEvery { producer.close() } returns Unit
 
         coEvery { consumer.pollOrThrow(maxRecords = any(), timeout = any()) } answers {
-            val maxRecords = (it.invocation.args.firstOrNull() as Long?)?.toInt() ?: 100
+            val maxRecords = (it.invocation.args.firstOrNull() as Int?) ?: 100
             if (topic.isEmpty()) {
                 ConsumerRecords(topic = "topic", records = emptyList())
             } else {

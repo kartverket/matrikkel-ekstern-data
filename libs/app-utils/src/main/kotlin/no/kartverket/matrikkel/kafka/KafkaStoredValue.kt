@@ -67,6 +67,7 @@ class KafkaStoredValue<T : Comparable<T>>(
                     backoffStrategy = BackoffStrategy.Constant(15.seconds),
                     onFailure = { attempt, exception -> logger.warn("Seek feilet (forsøk $attempt/20)", exception) },
                 ) {
+                    consumer.pollOrThrow(maxRecords = 1)
                     consumer.seekOrThrow(0L)
                 }
             } catch (e: Exception) {
