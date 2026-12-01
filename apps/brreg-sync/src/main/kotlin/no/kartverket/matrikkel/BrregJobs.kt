@@ -69,25 +69,13 @@ fun CoroutineScope.startVirksomhetSyncJob(services: Services): Job {
 
         response.records.map {
             val hendelse = requireNotNull(it.value)
-            when (hendelse.endringstype) {
-                Brreg.HendelseType.SLETTING, Brreg.HendelseType.FJERNET -> {
-                    services.virksomhetProducer.send(
-                        ProducerRecord(
-                            key = hendelse.organisasjonsnr,
-                            value = null
-                        )
-                    )
-                }
-                else -> {
-                    val virksomhet = services.brregService.hentVirksomhet(hendelse)
-                    services.virksomhetProducer.send(
-                        ProducerRecord(
-                            key = hendelse.organisasjonsnr,
-                            value = virksomhet
-                        )
-                    )
-                }
-            }
+            val virksomhet = services.brregService.hentVirksomhet(hendelse)
+            services.virksomhetProducer.send(
+                ProducerRecord(
+                    key = hendelse.organisasjonsnr,
+                    value = virksomhet
+                )
+            )
         }.awaitAll()
 
         services.hendelseConsumer.commitSync()
