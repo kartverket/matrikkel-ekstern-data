@@ -58,34 +58,31 @@ class BrregService(
 
     fun hentVirksomhet(
         hendelse: Brreg.Hendelse,
-        clock: Clock = Clock.System,
     ): Brreg.Virksomhet {
         return when (hendelse.registerType) {
-            Brreg.RegisterType.ENHET -> hentEnhet(hendelse.organisasjonsnr, clock)
-            Brreg.RegisterType.UNDERENHET -> hentUnderenhet(hendelse.organisasjonsnr, clock)
+            Brreg.RegisterType.ENHET -> hentEnhet(hendelse.organisasjonsnr)
+            Brreg.RegisterType.UNDERENHET -> hentUnderenhet(hendelse.organisasjonsnr)
         }
     }
 
     private fun hentEnhet(
         organisasjonsnr: String,
-        clock: Clock = Clock.System,
     ): Brreg.Virksomhet {
         val response = enheterApi.hentEnhet(organisasjonsnr)
         return when (response) {
             is Enhet -> response.toKafkaDTO()
-            is SlettetEnhet -> response.toKafkaDTO(clock.currentDate())
+            is SlettetEnhet -> response.toKafkaDTO()
             else -> error("ukjent respons type ${response.responsKlasse}")
         }
     }
 
     private fun hentUnderenhet(
-        organisasjonsnr: String,
-        clock: Clock = Clock.System,
+        organisasjonsnr: String
     ): Brreg.Virksomhet {
         val response = underenheterApi.hentUnderenhet(organisasjonsnr)
         return when (response) {
             is Underenhet -> response.toKafkaDTO()
-            is SlettetUnderEnhet -> response.toKafkaDTO(clock.currentDate())
+            is SlettetUnderEnhet -> response.toKafkaDTO()
             else -> error("ukjent respons type ${response.responsKlasse}")
         }
     }
