@@ -1,10 +1,12 @@
 package no.kartverket.matrikkel
 
 import kotlinx.coroutines.*
-import no.kartverket.eksterndata.domene.Brreg
+import no.kartverket.matrikkel.concurrency.mapInParallell
 import no.kartverket.matrikkel.kafkaclient.ProducerRecord
+import no.kartverket.matrikkel.resilience.retry
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.times
 
 fun CoroutineScope.startEnhetOppdateringJob(services: Services): Job {
     return launchJob("henting av oppdatering for enheter") {
@@ -13,14 +15,18 @@ fun CoroutineScope.startEnhetOppdateringJob(services: Services): Job {
         }
 
         val (oppdateringer, harFlere) = services.brregService.hentOppdateringerForEnheter(sekvensnummer + 1)
-        oppdateringer.map {
+        val pendingSends = oppdateringer.map {
             services.hendelseProducer.send(
                 ProducerRecord(
                     key = it.organisasjonsnr,
                     value = it
                 )
             )
-        }.awaitAll()
+        }
+
+        withTimeout(10.seconds) {
+            pendingSends.awaitAll()
+        }
 
         if (oppdateringer.isNotEmpty()) {
             services.offsetSync.setValue(ENHET_OFFSET, oppdateringer.last().oppdateringsId)
@@ -39,16 +45,20 @@ fun CoroutineScope.startUnderenhetOppdateringJob(services: Services): Job {
         val sekvensnummer = requireNotNull(services.offsetSync.getValue(UNDERENHET_OFFSET)) {
             "Sekvenummer for underenhet kan ikke være null"
         }
-        val (oppdateringer, harFlere) = services.brregService.hentOppdateringerForUnderenheter(sekvensnummer)
+        val (oppdateringer, harFlere) = services.brregService.hentOppdateringerForUnderenheter(sekvensnummer + 1)
 
-        oppdateringer.map {
+        val pendingSends = oppdateringer.map {
             services.hendelseProducer.send(
                 ProducerRecord(
                     key = it.organisasjonsnr,
                     value = it
                 )
             )
-        }.awaitAll()
+        }
+
+        withTimeout(10.seconds) {
+            pendingSends.awaitAll()
+        }
 
         if (oppdateringer.isNotEmpty()) {
             services.offsetSync.setValue(UNDERENHET_OFFSET, oppdateringer.last().oppdateringsId)
@@ -62,21 +72,33 @@ fun CoroutineScope.startUnderenhetOppdateringJob(services: Services): Job {
     }
 }
 
+private const val maxVirksomhetParallell = 10
 fun CoroutineScope.startVirksomhetSyncJob(services: Services): Job {
-    return launchJob("syncing av virksomheter basert på hendelser") {
-        val response = services.hendelseConsumer.poll(maxRecords = 100)
-        val harFlere = response.records.size == 100
 
-        response.records.map {
-            val hendelse = requireNotNull(it.value)
-            val virksomhet = services.brregService.hentVirksomhet(hendelse)
+    return launchJob("syncing av virksomheter basert på hendelser") {
+        val response = services.hendelseConsumer.poll(maxRecords = maxVirksomhetParallell)
+        val harFlere = response.records.size == maxVirksomhetParallell
+        logger.info("Fant ${response.records.size} virksomheter som trenger oppdatering")
+
+        val virksomheter = response.records.mapInParallell(parallellism = maxVirksomhetParallell) { it, _ ->
+            retry(attempts = 3) {
+                val hendelse = requireNotNull(it.value)
+                services.brregService.hentVirksomhet(hendelse)
+            }
+        }
+
+        val pendingSends = virksomheter.map {
             services.virksomhetProducer.send(
                 ProducerRecord(
-                    key = hendelse.organisasjonsnr,
-                    value = virksomhet
+                    key = it.organisasjonsnr,
+                    value = it
                 )
             )
-        }.awaitAll()
+        }
+
+        withTimeout(10.seconds) {
+            pendingSends.awaitAll()
+        }
 
         services.hendelseConsumer.commitSync()
 
@@ -101,7 +123,9 @@ private fun CoroutineScope.launchJob(
         logger.info("Starter jobb: '$name'")
         while (isActive) {
             val result = try {
-                action()
+                withTimeout(2 * backoff) {
+                    action()
+                }
             } catch (e: Exception) {
                 currentCoroutineContext().ensureActive()
 

@@ -72,6 +72,7 @@ class TopicConfiguration(config: KafkaConfiguration) {
         topic = VIRKSOMHET_TOPIC,
         keySerializer = StringSerde,
         valueSerializer = jsonSerde<Brreg.Virksomhet>(),
-        correlationIdProvider = Uuid.random()::toHexDashString
+        correlationIdProvider = Uuid.random()::toHexDashString,
+        bufferSize = 10
     )
 }
