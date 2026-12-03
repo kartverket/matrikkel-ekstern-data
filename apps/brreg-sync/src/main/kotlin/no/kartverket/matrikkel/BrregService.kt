@@ -1,14 +1,14 @@
 package no.kartverket.matrikkel
 
+import com.fasterxml.jackson.module.kotlin.readValue
 import no.kartverket.eksterndata.domene.Brreg
 import no.kartverket.tjenestespesifikasjoner.brreg.apis.EnheterApi
 import no.kartverket.tjenestespesifikasjoner.brreg.apis.OppdateringerApi
 import no.kartverket.tjenestespesifikasjoner.brreg.apis.UnderenheterApi
-import no.kartverket.tjenestespesifikasjoner.brreg.models.Enhet
-import no.kartverket.tjenestespesifikasjoner.brreg.models.SlettetEnhet
-import no.kartverket.tjenestespesifikasjoner.brreg.models.SlettetUnderEnhet
-import no.kartverket.tjenestespesifikasjoner.brreg.models.Underenhet
-import kotlin.time.Clock
+import no.kartverket.tjenestespesifikasjoner.brreg.models.*
+import org.openapitools.client.infrastructure.ClientError
+import org.openapitools.client.infrastructure.ClientException
+import org.openapitools.client.infrastructure.Serializer
 
 const val ENHET_OFFSET = "enhet_offset"
 const val UNDERENHET_OFFSET = "underenhet_offset"
@@ -68,22 +68,47 @@ class BrregService(
     private fun hentEnhet(
         organisasjonsnr: String,
     ): Brreg.Virksomhet {
-        val response = enheterApi.hentEnhet(organisasjonsnr)
-        return when (response) {
-            is Enhet -> response.toKafkaDTO()
-            is SlettetEnhet -> response.toKafkaDTO()
-            else -> error("ukjent respons type ${response.responsKlasse}")
+        return runCatching {
+            val response = enheterApi.hentEnhet(organisasjonsnr)
+            when (response) {
+                is Enhet -> response.toKafkaDTO()
+                is SlettetEnhet -> response.toKafkaDTO()
+                else -> error("ukjent respons type ${response.responsKlasse}")
+            }
         }
+            .recoverCatching(goneExceptionHandling<GoneEnhet> { it.toKafkaDTO() })
+            .getOrThrow()
     }
 
     private fun hentUnderenhet(
         organisasjonsnr: String
     ): Brreg.Virksomhet {
-        val response = underenheterApi.hentUnderenhet(organisasjonsnr)
-        return when (response) {
-            is Underenhet -> response.toKafkaDTO()
-            is SlettetUnderEnhet -> response.toKafkaDTO()
-            else -> error("ukjent respons type ${response.responsKlasse}")
+        return runCatching {
+            val response = underenheterApi.hentUnderenhet(organisasjonsnr)
+            when (response) {
+                is Underenhet -> response.toKafkaDTO()
+                is SlettetUnderEnhet -> response.toKafkaDTO()
+                else -> error("ukjent respons type ${response.responsKlasse}")
+            }
+        }
+            .recoverCatching(goneExceptionHandling<GoneUnderenhet> { it.toKafkaDTO() })
+            .getOrThrow()
+    }
+
+    private inline fun <reified T> goneExceptionHandling(
+        crossinline handler: (value: T) -> Brreg.Virksomhet
+    ): (Throwable) -> Brreg.Virksomhet {
+        return {
+            if (it !is ClientException) throw it
+            if (it.statusCode != 410) throw it
+
+            val response = it.response
+            if (response !is ClientError<*>) throw it
+
+            val body = response.body
+            if (body !is String) throw it
+
+            handler(Serializer.jacksonObjectMapper.readValue<T>(body))
         }
     }
 }

@@ -5,58 +5,60 @@ import no.kartverket.eksterndata.domene.Brreg
 import no.kartverket.tjenestespesifikasjoner.brreg.models.*
 
 fun Enhet.toKafkaDTO(): Brreg.Virksomhet {
-    return Brreg.Virksomhet(
+    return Brreg.Virksomhet.Data(
         registerType = Brreg.RegisterType.ENHET,
         organisasjonsnr = this.organisasjonsnummer,
         navn = this.navn,
         postadresse = this.postadresse?.toKafkaDTO(),
         forretningsadresse = this.forretningsadresse?.toKafkaDTO(),
-        tlf = this.telefon ?: this.mobil,
         slettetDato = null,
         enhetsTypeKode = this.organisasjonsform.kode,
         enhetsTypeBeskrivelse = this.organisasjonsform.beskrivelse,
     )
 }
 
-fun SlettetEnhet.toKafkaDTO(): Brreg.Virksomhet {
-    return Brreg.Virksomhet(
+fun GoneEnhet.toKafkaDTO(): Brreg.Virksomhet {
+    return Brreg.Virksomhet.Slettet(
         registerType = Brreg.RegisterType.ENHET,
         organisasjonsnr = this.organisasjonsnummer,
-        navn = this.navn,
-        postadresse = null,
-        forretningsadresse = null,
-        tlf = null,
         slettetDato = LocalDate.parse(this.slettedato),
-        enhetsTypeKode = this.organisasjonsform.kode,
-        enhetsTypeBeskrivelse = this.organisasjonsform.beskrivelse,
+    )
+}
+
+fun SlettetEnhet.toKafkaDTO(): Brreg.Virksomhet {
+    return Brreg.Virksomhet.Slettet(
+        registerType = Brreg.RegisterType.ENHET,
+        organisasjonsnr = this.organisasjonsnummer,
+        slettetDato = LocalDate.parse(this.slettedato),
     )
 }
 
 fun Underenhet.toKafkaDTO(): Brreg.Virksomhet {
-    return Brreg.Virksomhet(
+    return Brreg.Virksomhet.Data(
         registerType = Brreg.RegisterType.UNDERENHET,
         organisasjonsnr = this.organisasjonsnummer,
         navn = this.navn,
         postadresse = this.postadresse?.toKafkaDTO(),
         forretningsadresse = null,
-        tlf = this.telefon ?: this.mobil,
         slettetDato = null,
         enhetsTypeKode = this.organisasjonsform.kode,
         enhetsTypeBeskrivelse = this.organisasjonsform.beskrivelse,
     )
 }
 
-fun SlettetUnderEnhet.toKafkaDTO(): Brreg.Virksomhet {
-    return Brreg.Virksomhet(
+fun GoneUnderenhet.toKafkaDTO(): Brreg.Virksomhet {
+    return Brreg.Virksomhet.Slettet(
         registerType = Brreg.RegisterType.UNDERENHET,
         organisasjonsnr = this.organisasjonsnummer,
-        navn = this.navn,
-        postadresse = null,
-        forretningsadresse = null,
-        tlf = null,
         slettetDato = LocalDate.parse(this.slettedato),
-        enhetsTypeKode = this.organisasjonsform.kode,
-        enhetsTypeBeskrivelse = this.organisasjonsform.beskrivelse,
+    )
+}
+
+fun SlettetUnderEnhet.toKafkaDTO(): Brreg.Virksomhet {
+    return Brreg.Virksomhet.Slettet(
+        registerType = Brreg.RegisterType.UNDERENHET,
+        organisasjonsnr = this.organisasjonsnummer,
+        slettetDato = LocalDate.parse(this.slettedato),
     )
 }
 
