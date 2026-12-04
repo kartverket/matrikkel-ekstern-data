@@ -1,4 +1,4 @@
-package no.kartverket.matrikkel
+package no.kartverket.matrikkel.brregsync
 
 import no.kartverket.eksterndata.domene.Brreg
 import no.kartverket.heimdall.common.tokenclient.TokenClientFactory

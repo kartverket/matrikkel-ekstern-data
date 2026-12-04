@@ -1,4 +1,4 @@
-package no.kartverket.matrikkel
+package no.kartverket.matrikkel.brregsync
 
 import kotlinx.coroutines.*
 import no.kartverket.matrikkel.concurrency.mapInParallell

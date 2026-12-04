@@ -1,4 +1,4 @@
-package no.kartverket.matrikkel
+package no.kartverket.matrikkel.brregsync
 
 import io.ktor.server.application.*
 import io.ktor.server.netty.*

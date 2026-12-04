@@ -1,4 +1,4 @@
-package no.kartverket.matrikkel
+package no.kartverket.matrikkel.brregdatalast
 
 import okhttp3.OkHttpClient
 import org.openapitools.client.infrastructure.ApiClient

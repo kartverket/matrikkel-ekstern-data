@@ -31,5 +31,5 @@ dependencies {
 }
 
 application {
-    mainClass = "no.kartverket.matrikkel.MainKt"
+    mainClass = "no.kartverket.matrikkel.brregsync.MainKt"
 }

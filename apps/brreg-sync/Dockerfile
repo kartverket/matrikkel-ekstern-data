@@ -4,4 +4,4 @@ COPY apps/brreg-sync/build/install/brreg-sync/lib /app/lib
 
 EXPOSE 8090
 
-ENTRYPOINT ["java", "-cp", "/app/lib/*", "no.kartverket.matrikkel.MainKt"]
+ENTRYPOINT ["java", "-cp", "/app/lib/*", "no.kartverket.matrikkel.brregsync.MainKt"]

@@ -1,4 +1,4 @@
-package no.kartverket.matrikkel
+package no.kartverket.matrikkel.brregsync
 
 import no.kartverket.heimdall.common.kotlin.EnvUtils
 import no.kartverket.heimdall.common.kotlin.EnvUtils.getConfig

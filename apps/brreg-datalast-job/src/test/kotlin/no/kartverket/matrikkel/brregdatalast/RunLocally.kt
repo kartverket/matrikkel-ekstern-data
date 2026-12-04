@@ -1,4 +1,4 @@
-package no.kartverket.matrikkel
+package no.kartverket.matrikkel.brregdatalast
 
 import no.kartverket.matrikkel.test.TestEnv
 
