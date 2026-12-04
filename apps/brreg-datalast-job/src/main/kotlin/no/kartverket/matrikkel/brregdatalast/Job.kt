@@ -1,5 +1,5 @@
 @file:OptIn(ExperimentalCoroutinesApi::class)
-package no.kartverket.matrikkel
+package no.kartverket.matrikkel.brregdatalast
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitAll
@@ -11,6 +11,7 @@ import kotlinx.coroutines.runBlocking
 import no.kartverket.eksterndata.domene.Brreg
 import no.kartverket.heimdall.common.kotlin.EnvUtils.getConfig
 import no.kartverket.heimdall.common.tokenclient.TokenClientFactory
+import no.kartverket.matrikkel.brregsync.toKafkaDTO
 import no.kartverket.matrikkel.kafka.KafkaConfiguration
 import no.kartverket.matrikkel.kafka.asKafkaAuth
 import no.kartverket.matrikkel.kafkaclient.MessageProducer

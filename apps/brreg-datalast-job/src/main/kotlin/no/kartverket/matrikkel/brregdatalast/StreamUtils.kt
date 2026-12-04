@@ -1,4 +1,4 @@
-package no.kartverket.matrikkel
+package no.kartverket.matrikkel.brregdatalast
 
 import com.fasterxml.jackson.core.JsonToken
 import kotlinx.coroutines.flow.Flow

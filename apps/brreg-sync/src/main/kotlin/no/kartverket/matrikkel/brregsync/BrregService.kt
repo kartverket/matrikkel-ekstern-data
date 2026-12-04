@@ -1,4 +1,4 @@
-package no.kartverket.matrikkel
+package no.kartverket.matrikkel.brregsync
 
 import com.fasterxml.jackson.module.kotlin.readValue
 import no.kartverket.eksterndata.domene.Brreg

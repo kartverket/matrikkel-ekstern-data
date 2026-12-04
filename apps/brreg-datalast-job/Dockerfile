@@ -4,4 +4,4 @@ COPY apps/brreg-datalast-job/build/install/brreg-datalast-job/lib /app/lib
 
 EXPOSE 8090
 
-ENTRYPOINT ["java", "-cp", "/app/lib/*", "no.kartverket.matrikkel.MainKt"]
+ENTRYPOINT ["java", "-cp", "/app/lib/*", "no.kartverket.matrikkel.brregdatalast.MainKt"]

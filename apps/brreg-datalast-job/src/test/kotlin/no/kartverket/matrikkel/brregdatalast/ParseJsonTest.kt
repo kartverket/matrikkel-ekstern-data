@@ -1,11 +1,11 @@
-package no.kartverket.matrikkel
+package no.kartverket.matrikkel.brregdatalast
 
 import assertk.assertThat
 import assertk.assertions.hasSize
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
-import no.kartverket.matrikkel.parseJson
+import no.kartverket.matrikkel.brregdatalast.parseJson
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import java.io.ByteArrayInputStream

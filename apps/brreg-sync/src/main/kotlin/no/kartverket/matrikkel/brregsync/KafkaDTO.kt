@@ -1,4 +1,4 @@
-package no.kartverket.matrikkel
+package no.kartverket.matrikkel.brregsync
 
 import kotlinx.datetime.LocalDate
 import no.kartverket.eksterndata.domene.Brreg
