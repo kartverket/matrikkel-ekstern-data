@@ -11,7 +11,6 @@ fun Enhet.toKafkaDTO(): Brreg.Virksomhet {
         navn = this.navn,
         postadresse = this.postadresse?.toKafkaDTO(),
         forretningsadresse = this.forretningsadresse?.toKafkaDTO(),
-        slettetDato = null,
         enhetsTypeKode = this.organisasjonsform.kode,
         enhetsTypeBeskrivelse = this.organisasjonsform.beskrivelse,
     )
@@ -40,7 +39,6 @@ fun Underenhet.toKafkaDTO(): Brreg.Virksomhet {
         navn = this.navn,
         postadresse = this.postadresse?.toKafkaDTO(),
         forretningsadresse = null,
-        slettetDato = null,
         enhetsTypeKode = this.organisasjonsform.kode,
         enhetsTypeBeskrivelse = this.organisasjonsform.beskrivelse,
     )

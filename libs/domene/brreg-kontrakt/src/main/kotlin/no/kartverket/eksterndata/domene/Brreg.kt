@@ -14,14 +14,13 @@ object Brreg {
     sealed interface Virksomhet {
         val registerType: RegisterType
         val organisasjonsnr: String
-        val slettetDato: LocalDate?
 
         @Serializable
         @SerialName("Slettet")
         data class Slettet(
             override val registerType: RegisterType,
             override val organisasjonsnr: String,
-            override val slettetDato: LocalDate?
+            val slettetDato: LocalDate
         ): Virksomhet
 
         @Serializable
@@ -32,7 +31,6 @@ object Brreg {
             val navn: String,
             val postadresse: Adresse?,
             val forretningsadresse: Adresse?,
-            override val slettetDato: LocalDate?,
             val enhetsTypeKode: String?,
             val enhetsTypeBeskrivelse: String?
         ): Virksomhet
