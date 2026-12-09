@@ -21,6 +21,10 @@ updates:
     cooldown:
       exclude: # ikke cooldown for interne pakker
         - "kartverket/*"
+    groups:
+      github-actions-patch-updates:
+        update-types:
+          - "patch"
 
   - package-ecosystem: "gradle"
     directory: "/"
@@ -32,6 +36,10 @@ updates:
       exclude: # ikke cooldown for interne pakker
         - "no.kartverket.*:*"
         - "no.statkart.*:*"
+    groups:
+      gradle-patch-updates:
+        update-types:
+          - "patch"
 
   - package-ecosystem: "docker"
     directories:
