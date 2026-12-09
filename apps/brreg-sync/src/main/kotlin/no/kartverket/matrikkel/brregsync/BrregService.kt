@@ -1,6 +1,6 @@
 package no.kartverket.matrikkel.brregsync
 
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.module.kotlin.readValue
 import no.kartverket.eksterndata.domene.Brreg
 import no.kartverket.tjenestespesifikasjoner.brreg.apis.EnheterApi
 import no.kartverket.tjenestespesifikasjoner.brreg.apis.OppdateringerApi

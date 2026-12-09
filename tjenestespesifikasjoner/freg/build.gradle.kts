@@ -33,6 +33,7 @@ openApiGenerate {
     library = "jvm-okhttp4"
     configOptions.put("dateLibrary", "java8")
     configOptions.put("serializationLibrary", "jackson")
+    configOptions.put("useJackson3", "true")
     typeMappings.put("string+date-time", "LocalDateTime")
     apiPackage = "no.kartverket.tjenestespesifikasjoner.freg.apis"
     modelPackage = "no.kartverket.tjenestespesifikasjoner.freg.models"

@@ -25,6 +25,7 @@ openApiGenerate {
     library = "jvm-okhttp4"
     configOptions.put("dateLibrary", "java8")
     configOptions.put("serializationLibrary", "jackson")
+    configOptions.put("useJackson3", "true")
 
     globalProperties.put("apis", "false")
     globalProperties.put("models", "false")

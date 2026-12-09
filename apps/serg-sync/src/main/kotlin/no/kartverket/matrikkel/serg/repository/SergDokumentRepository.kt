@@ -1,6 +1,6 @@
 package no.kartverket.matrikkel.serg.repository
 
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.module.kotlin.readValue
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toKotlinLocalDateTime
 import kotliquery.Row
