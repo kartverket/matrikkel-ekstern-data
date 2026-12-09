@@ -14,6 +14,7 @@ inline fun <reified T> InputStream.parseJson(): Flow<T> = flow {
     val stream = this@parseJson
     val mapper = Serializer.jacksonObjectMapper.rebuild()
         .disable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+        .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
         .build()
     stream.use { input ->
         mapper.createParser(input).use { parser ->
