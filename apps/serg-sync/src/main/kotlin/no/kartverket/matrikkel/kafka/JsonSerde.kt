@@ -10,7 +10,6 @@ import tools.jackson.module.kotlin.kotlinModule
 inline fun <reified T> JsonSerde(): Serde<T> {
 
     val kafkaJsonMapper: ObjectMapper = JsonMapper.builder()
-        .addModule(kotlinModule())
         .findAndAddModules()
         .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
         .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
