@@ -12,4 +12,7 @@ kotlin {
 dependencies {
     // Add a dependency on the Kotlin Gradle plugin, so that convention plugins can apply it.
     implementation(libs.kotlinGradlePlugin)
+
+    // Makes Jackson available to build scripts
+    implementation(libs.jackson.kotlin)
 }

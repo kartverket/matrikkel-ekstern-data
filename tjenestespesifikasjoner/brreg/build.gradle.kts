@@ -1,6 +1,5 @@
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 
 plugins {
     id("java-library")
@@ -56,7 +55,7 @@ object OASPatch {
             put("type", "object")
             putArray("required").add("respons_klasse")
             putObject("properties").putObject("respons_klasse").put("type", "string")
-            putObject("discriminator").put("propertyName", "respons_klasse").set<JsonNode>("mapping", mapping.deepCopy())
+            putObject("discriminator").put("propertyName", "respons_klasse").set("mapping", mapping.deepCopy())
         }
         mapping.properties().forEach { (_, ref) ->
             val subtypeName = ref.asText().removePrefix("#/components/schemas/")
@@ -71,7 +70,7 @@ object OASPatch {
                 .forEach { (name, schema) ->
                     val inlineName = subtypeName + name.trimStart('_').replaceFirstChar { it.uppercase() }
                     check(!schemas.has(inlineName)) { "Skjema $inlineName finnes allerede i openapi.json" }
-                    schemas.set<JsonNode>(inlineName, schema)
+                    schemas.set(inlineName, schema)
                     properties.putObject(name).put("\$ref", "#/components/schemas/$inlineName")
                 }
 
@@ -117,6 +116,7 @@ openApiGenerate {
     library = "jvm-okhttp4"
     configOptions.put("dateLibrary", "java8")
     configOptions.put("serializationLibrary", "jackson")
+    configOptions.put("useJackson3", "true")
     typeMappings.put("string+date-time", "LocalDateTime")
     apiPackage = "no.kartverket.tjenestespesifikasjoner.brreg.apis"
     modelPackage = "no.kartverket.tjenestespesifikasjoner.brreg.models"

@@ -1,13 +1,12 @@
 package no.kartverket.serg.mock
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.core.util.DefaultIndenter
-import com.fasterxml.jackson.core.util.DefaultPrettyPrinter
-import com.fasterxml.jackson.databind.DeserializationFeature
-import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.module.kotlin.registerKotlinModule
+import tools.jackson.core.util.DefaultIndenter
+import tools.jackson.core.util.DefaultPrettyPrinter
+import tools.jackson.databind.DeserializationFeature
 import io.ktor.http.*
-import io.ktor.serialization.jackson.*
+import io.ktor.serialization.jackson3.JacksonConverter
+import io.ktor.serialization.jackson3.jackson
 import io.ktor.server.application.*
 import io.ktor.server.netty.*
 import io.ktor.server.plugins.callid.*
@@ -25,6 +24,8 @@ import org.openapitools.client.infrastructure.Serializer
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.slf4j.event.Level
+import tools.jackson.databind.cfg.DateTimeFeature
+import tools.jackson.module.kotlin.kotlinModule
 import java.util.*
 
 val logger: Logger = LoggerFactory.getLogger("serg-mock")
@@ -58,24 +59,21 @@ internal fun Application.configureSergMockApp(
         register(
             ContentType.Application.Json,
             JacksonConverter(
-                objectMapper = Serializer.jacksonObjectMapper.apply {
-                    setDefaultPrettyPrinter(
-                        DefaultPrettyPrinter().apply {
-                            indentArraysWith(DefaultPrettyPrinter.FixedSpaceIndenter.instance)
-                            indentObjectsWith(DefaultIndenter("  ", "\n"))
-                        },
-                    )
-                    registerKotlinModule()
-                },
-                streamRequestBody = true,
+                objectMapper = Serializer.jacksonObjectMapper.rebuild()
+                    .defaultPrettyPrinter(DefaultPrettyPrinter().apply {
+                        indentArraysWith(DefaultPrettyPrinter.FixedSpaceIndenter.instance())
+                        indentObjectsWith(DefaultIndenter("  ", "\n"))
+                    })
+                    .addModule(kotlinModule())
+                    .build(),
+                streamBody = true
             ),
         )
         jackson {
-            findAndRegisterModules()
-                .setSerializationInclusion(JsonInclude.Include.NON_ABSENT)
-                .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
-                .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-        }
+            findAndAddModules()
+            .changeDefaultPropertyInclusion { it.withValueInclusion(JsonInclude.Include.NON_ABSENT) }
+            .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)        }
     }
     install(Metrics.Plugin)
     install(Selftest.Plugin)

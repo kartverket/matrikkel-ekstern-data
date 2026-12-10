@@ -2,7 +2,7 @@ package no.kartverket.matrikkel.serg.kafka
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import no.kartverket.eksterndata.domene.Serg
 import no.kartverket.eksterndata.domene.Serg.Eiernivaa
 import no.kartverket.eksterndata.domene.Serg.FastEiendomSomFormuesObjektHendelse
