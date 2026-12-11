@@ -6,7 +6,7 @@ plugins {
 
 dependencies {
     implementation(libs.kotlinxSerialization)
-    implementation(libs.jackson)
+    implementation(libs.jackson.kotlin)
 }
 
 publishing {

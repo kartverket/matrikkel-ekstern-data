@@ -5,10 +5,7 @@ import assertk.assertions.hasSize
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
-import no.kartverket.matrikkel.brregdatalast.parseJson
-import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
-import java.io.ByteArrayInputStream
 
 class ParseJsonTest {
     @Serializable

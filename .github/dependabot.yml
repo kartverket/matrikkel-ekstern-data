@@ -15,19 +15,31 @@ updates:
   - package-ecosystem: "github-actions"
     directory: ".github/workflows"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+      time: "06:00"
+      timezone: "Europe/Oslo"
     cooldown:
       exclude: # ikke cooldown for interne pakker
         - "kartverket/*"
+    groups:
+      github-actions-patch-updates:
+        update-types:
+          - "patch"
 
   - package-ecosystem: "gradle"
     directory: "/"
     schedule:
       interval: "daily"
+      time: "06:00"
+      timezone: "Europe/Oslo"
     cooldown:
       exclude: # ikke cooldown for interne pakker
         - "no.kartverket.*:*"
         - "no.statkart.*:*"
+    groups:
+      gradle-patch-updates:
+        update-types:
+          - "patch"
 
   - package-ecosystem: "docker"
     directories:
@@ -38,6 +50,8 @@ updates:
       - dhi
     schedule:
       interval: "daily"
+      time: "06:00"
+      timezone: "Europe/Oslo"
     groups:
       eclipse-temurin:
         patterns:

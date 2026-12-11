@@ -139,8 +139,8 @@ jobs:
           tfsec: true
           disable_severity_check: true
 
-  deploy-dev:
-    name: "Deploy Dev"
+  deploy-nonprod:
+    name: "Deploy Dev/Staging"
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
     needs:
@@ -159,6 +159,14 @@ jobs:
           wait: 'false'
           var: |
             image=${{ needs.version.outputs.image }},version=${{ needs.version.outputs.version }}
+      - name: Deploy to Prodtest
+        uses: kartverket/matrikkel-actions/heimdall-deploy@main
+        with:
+          cluster: 'atkv3-prod'
+          resource: '.skip/matrikkel-brreg-datalast-job-prodtest.yaml'
+          wait: 'false'
+          var: |
+            image=${{ needs.version.outputs.image }},version=${{ needs.version.outputs.version }}
 
   deploy-prod-notifier:
     name: Slack Notify; Deploy to Production
@@ -167,7 +175,7 @@ jobs:
     needs:
       - version
       - pharos
-      - deploy-dev
+      - deploy-nonprod
       - package-image
     outputs:
       messageId: ${{ steps.slack_notify.outputs.messageId }}
