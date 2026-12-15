@@ -183,3 +183,37 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+
+  deploy-prod:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs:
+      - version
+      - deploy-prod-notifier
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Deploy to production
+        uses: kartverket/matrikkel-actions/heimdall-deploy@main
+        with:
+          cluster: 'atkv3-prod'
+          resource: '.skip/matrikkel-sefrak-sync-prod.yaml'
+          var: |
+            image=${{ needs.version.outputs.image }},version=${{ needs.version.outputs.version }}
+
+      - name: Notify slack (Update)
+        if: always()
+        uses: kartverket/matrikkel-actions/heimdall-approval-notifier/update@main
+        with:
+          identity: 'matrikkel-ekstern-data'
+          environment: 'produksjon'
+          appDescriptor: atkv3-prod:matrikkel-main:matrikkel-sefrak-sync:${{ needs.version.outputs.version }}
+          messageId: ${{ needs.deploy-prod-notifier.outputs.messageId }}
+          status: ${{ job.status }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
