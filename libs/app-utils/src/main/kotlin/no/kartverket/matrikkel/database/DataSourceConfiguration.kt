@@ -3,6 +3,7 @@ package no.kartverket.matrikkel.database
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import org.flywaydb.core.Flyway
+import org.flywaydb.core.api.configuration.FluentConfiguration
 import javax.sql.DataSource
 
 object DataSourceConfiguration {
@@ -29,18 +30,14 @@ object DataSourceConfiguration {
             }
     }
 
-    fun migrate(dataSource: DataSource, env: MigrationEnv) = migrate(dataSource, *env.location)
-    fun migrate(
-        dataSource: DataSource,
-        vararg locations: String,
-    ) {
-        Flyway
+    fun migrate(dataSource: DataSource, env: MigrationEnv) = flywayConfig(dataSource, env).load().migrate()
+
+    fun flywayConfig(dataSource: DataSource, env: MigrationEnv): FluentConfiguration {
+        return Flyway
             .configure()
             .dataSource(dataSource)
-            .locations(*locations)
+            .locations(*env.location)
             .baselineOnMigrate(true)
             .baselineVersion("0")
-            .load()
-            .migrate()
     }
 }

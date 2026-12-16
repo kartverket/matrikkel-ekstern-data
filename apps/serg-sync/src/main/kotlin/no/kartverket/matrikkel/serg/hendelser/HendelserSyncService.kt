@@ -8,9 +8,7 @@ import no.kartverket.matrikkel.kafkaclient.MessageProducer
 import no.kartverket.matrikkel.kafkaclient.ProducerRecord
 import no.kartverket.matrikkel.logger
 import no.kartverket.matrikkel.resilience.retry
-import no.kartverket.matrikkel.serg.repository.HendelseRepository
 import no.kartverket.matrikkel.serg.repository.KeyValueRepository
-import no.kartverket.matrikkel.serg.repository.SergDokumentRepository
 import no.kartverket.matrikkel.serg.repository.withTransaction
 import no.kartverket.tjenestespesifikasjoner.serg.hendelser.apis.HendelserApi
 import no.kartverket.tjenestespesifikasjoner.serg.hendelser.models.Hendelse
@@ -25,8 +23,6 @@ class HendelserSyncService(
 ) {
     private val sekvensnummerKey = "sekvensnummer"
     private val keyValueRepository = KeyValueRepository(dataSource)
-    private val dokumentRepository = SergDokumentRepository(dataSource)
-    private val hendelseRepository = HendelseRepository(dataSource)
 
     init {
         SelftestGenerator.Metadata(sekvensnummerKey) {
@@ -48,31 +44,31 @@ class HendelserSyncService(
                     )
                 }.hendelser ?: emptyList()
 
-                val innsatteHendelser = buildList {
+                val pendingHendelser = buildList {
                     for (hendelse in hendelser) {
                         val hendelseId = "${hendelse.sekvensnummer}/${hendelse.hendelseidentifikator}"
-                        hendelseRepository.insert(tx, hendelse)
-                        try {
-                            if (hendelse.matrikkelUnikIdentifikator == null) {
-                                logger.warn("Ignorerer hendelse: ${hendelseId}. Manglet matrikkelUnikIdentifikator")
-                            } else if (hendelse.hendelsestype == null) {
-                                logger.warn("Ignorerer hendelse: ${hendelseId}. Manglet hendelsetype")
-                            } else {
-                                dokumentRepository.upsertFraHendelse(tx, hendelse)
-                                add(hendelse)
-                            }
-                        } catch (e: IllegalStateException) {
-                            logger.error(
-                                "Kunne ikke lagre hendelse: ${hendelse.sekvensnummer}/${hendelse.hendelseidentifikator}",
-                                e,
+                        if (hendelse.matrikkelUnikIdentifikator == null) {
+                            logger.warn("Ignorerer hendelse: ${hendelseId}. Manglet matrikkelUnikIdentifikator")
+                        } else if (hendelse.hendelsestype == null) {
+                            logger.warn("Ignorerer hendelse: ${hendelseId}. Manglet hendelsetype")
+                        } else {
+                            add(
+                                messageProducer.send(
+                                    ProducerRecord(
+                                        key = requireNotNull(hendelse.matrikkelUnikIdentifikator),
+                                        value = hendelse
+                                    )
+                                )
                             )
                         }
                     }
                 }
 
-                logger.info("Publiserer ${innsatteHendelser.size} hendelser til kafka")
-                publishToKafka(innsatteHendelser)
-                logger.info("${innsatteHendelser.size} hendelser publisert til kafka")
+                logger.info("Publiserer ${pendingHendelser.size} hendelser til kafka")
+                withTimeout(10.seconds) {
+                    pendingHendelser.awaitAll()
+                }
+                logger.info("${pendingHendelser.size} hendelser publisert til kafka")
 
                 val maxSekvensnummer = hendelser.maxOfOrNull { it.sekvensnummer ?: -1 } ?: -1
                 if (maxSekvensnummer > -1) {
@@ -81,25 +77,6 @@ class HendelserSyncService(
 
                 hendelser
             }
-        }
-    }
-
-    private suspend fun publishToKafka(hendelser: List<Hendelse>) {
-        val pendingSends = buildList {
-            for (hendelse in hendelser) {
-                add(
-                    messageProducer.send(
-                        ProducerRecord(
-                            key = requireNotNull(hendelse.matrikkelUnikIdentifikator),
-                            value = hendelse
-                        )
-                    )
-                )
-            }
-        }
-
-        withTimeout(10.seconds) {
-            pendingSends.awaitAll()
         }
     }
 }
