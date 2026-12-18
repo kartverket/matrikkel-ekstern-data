@@ -7,7 +7,7 @@ kotlin = "2.5.0"
 kotlinxDatetime = "0.8.0"
 kotlinxSerializationJSON = "1.13.0"
 kotlinxCoroutines = "1.11.0"
-ktorVersion = "3.6.2"
+ktorVersion = "3.6.3"
 kotliQueryVersion = "1.9.1"
 openapi = "7.28.0"
 jacksonVersion = "3.3.1"
@@ -18,14 +18,14 @@ junitVersion = "6.1.3"
 assertkVersion = "0.28.1"
 mockk="1.14.13"
 testcontainersVersion = "1.21.4"
-prometheusVersion = "1.18.0"
+prometheusVersion = "1.18.1"
 hikariVersion = "7.1.0"
 heimdallCommonVersion = "1.2026.12.15-08.13-528d027"
-kafkaLightVersion = "2026.12.10-13.04-793d615"
+kafkaLightVersion = "2026.12.16-13.41-067f3e1"
 
 [libraries]
 slf4j = { module = "org.slf4j:slf4j-api", version = "2.0.20" }
-logbackClassic = { module = "ch.qos.logback:logback-classic", version = "1.6.8" }
+logbackClassic = { module = "ch.qos.logback:logback-classic", version = "1.6.10" }
 logstash = { module = "net.logstash.logback:logstash-logback-encoder", version = "9.0" }
 tokenClient = { module = "no.kartverket.heimdall.common:token-client", version.ref = "heimdallCommonVersion"}
 kotlinUtils = { module = "no.kartverket.heimdall.common:kotlin-utils", version.ref = "heimdallCommonVersion"}
