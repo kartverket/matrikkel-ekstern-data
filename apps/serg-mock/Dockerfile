@@ -1,5 +1,5 @@
 # JDK image for tilgang til gradle
-FROM dhi.io/eclipse-temurin:25.0.5.8.1.2-jdk-alpine-dev@sha256:1431fa00d920f25aed3d4c907880bf99aed4b0d2d5004fe014d97ff31a54bd62 AS builder
+FROM dhi.io/eclipse-temurin:25.0.5.8.1.2-jdk-alpine-dev@sha256:4bd24844c2c34ee785464335e1ec6ca97ba09dd4881ecf90f80ab1c6ab7bdfc7 AS builder
 
 WORKDIR /workspace
 COPY . .
@@ -8,7 +8,7 @@ ARG KV_PACKAGES_PAT
 RUN ./gradlew :apps:serg-mock:installDist --no-daemon
 
 # Bruker dev image for å ha tilgang til shell
-FROM dhi.io/eclipse-temurin:25.0.5.8.1.2-alpine-dev@sha256:800dddbffa399ea671f8065edf29598665b69df46bc742e0e2b3b18f1f83822f AS runtime
+FROM dhi.io/eclipse-temurin:25.0.5.8.1.2-alpine-dev@sha256:7cd77984841a0e8aea1eb48d7cf87075d3b1dc81f4b415477d1e0534bbad28e0 AS runtime
 
 WORKDIR /app
 COPY --from=builder /workspace/apps/serg-mock/build/install/serg-mock/lib /app/lib

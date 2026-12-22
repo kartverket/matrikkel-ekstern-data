@@ -46,6 +46,7 @@ updates:
       - "/apps/serg-sync"
       - "/apps/serg-mock"
       - "/apps/brreg-sync"
+      - "/apps/sefrak-sync"
     registries:
       - dhi
     schedule:
