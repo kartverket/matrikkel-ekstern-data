@@ -19,8 +19,6 @@ import kotlinx.coroutines.test.runTest
 import no.kartverket.matrikkel.kafkaclient.MessageProducer
 import no.kartverket.matrikkel.kafkaclient.ProducerRecord
 import no.kartverket.matrikkel.serg.repository.KeyValueRepository
-import no.kartverket.matrikkel.serg.repository.SergDokumentRepository
-import no.kartverket.matrikkel.serg.repository.SergDokumentStatus
 import no.kartverket.matrikkel.serg.repository.WithDatabase
 import no.kartverket.tjenestespesifikasjoner.serg.hendelser.apis.HendelserApi
 import no.kartverket.tjenestespesifikasjoner.serg.hendelser.models.Hendelse
@@ -91,7 +89,6 @@ class HendelserSyncServiceTest : WithDatabase {
     fun `henter hendelser fra SERG`() = runTest {
         val keyValueRepository = KeyValueRepository(dataSource())
         keyValueRepository.setValue("sekvensnummer", "1")
-        val dokumentRepository = SergDokumentRepository(dataSource())
         val hendelser = listOf(
             hendelse(id = 1001L, type = Hendelsestype.ny, seq = 10L),
             hendelse(id = 1002L, type = Hendelsestype.slettet, seq = 11L),
@@ -113,14 +110,6 @@ class HendelserSyncServiceTest : WithDatabase {
                 kafkaSergHendelserFeedProducer.send(match { it.value == hendelse })
             }
         }
-
-        val nyHendelseData = dokumentRepository.hentData(1001L)
-        assertThat(nyHendelseData?.hendelse).isEqualTo(hendelser[0])
-        assertThat(nyHendelseData?.status).isEqualTo(SergDokumentStatus.KREVER_SYNKRONISERING)
-
-        val slettetHendelseData = dokumentRepository.hentData(1002L)
-        assertThat(slettetHendelseData?.hendelse).isEqualTo(hendelser[1])
-        assertThat(slettetHendelseData?.status).isEqualTo(SergDokumentStatus.SLETTET)
 
         assertThat(keyValueRepository.getValue("sekvensnummer")).isEqualTo("11")
     }
@@ -152,7 +141,6 @@ class HendelserSyncServiceTest : WithDatabase {
     fun `lagrer alle hendelser og rapporterer om eventuelle ugyldige data`() = runTest {
         val keyValueRepository = KeyValueRepository(dataSource())
         keyValueRepository.setValue("sekvensnummer", "1")
-        val dokumentRepository = SergDokumentRepository(dataSource())
         val hendelser = listOf(
             hendelse(id = 2001L, type = Hendelsestype.ny, seq = 12L),
             hendelse(id = null, type = Hendelsestype.endret, seq = 13L), // Invalid, missing ID
@@ -166,8 +154,6 @@ class HendelserSyncServiceTest : WithDatabase {
         verify(exactly = 1) {
             hendelserApi.hentHendelserFormuesobjektFastEiendom(1L, 1000, any())
         }
-        assertThat(dokumentRepository.hentData(2001L)).isNotNull()
-        assertThat(dokumentRepository.hentData(2002L)).isNotNull()
 
         hendelser.forEach { hendelse ->
             val antall: Int = if (hendelse.matrikkelUnikIdentifikator != null) 1 else 0

@@ -24,15 +24,10 @@ import no.kartverket.matrikkel.okhttp.OkHttpUtils.AuthorizationInterceptor
 import no.kartverket.matrikkel.okhttp.OkHttpUtils.MetricsInterceptor
 import no.kartverket.matrikkel.okhttp.OkHttpUtils.addInterceptorAtStart
 import no.kartverket.matrikkel.serg.formueobjekt.FormueobjektSyncJob
-import no.kartverket.matrikkel.serg.formueobjekt.FormueobjektSyncJobOld
-import no.kartverket.matrikkel.serg.formueobjekt.FormuesobjektSyncServiceOld
 import no.kartverket.matrikkel.serg.formueobjekt.FormuesobjektSyncService
 import no.kartverket.matrikkel.serg.hendelser.HendelserSyncJob
 import no.kartverket.matrikkel.serg.hendelser.HendelserSyncService
-import no.kartverket.matrikkel.serg.repository.AvvikRepository
 import no.kartverket.matrikkel.serg.repository.KeyValueRepository
-import no.kartverket.matrikkel.serg.repository.SergDokumentRepository
-import no.kartverket.matrikkel.serg.repository.SergDokumentStatus
 import no.kartverket.matrikkel.serg.repository.runSql
 import no.kartverket.tjenestespesifikasjoner.serg.formueobjekt.apis.FormuesobjektFastEiendomApi
 import no.kartverket.tjenestespesifikasjoner.serg.hendelser.apis.HendelserApi
@@ -61,14 +56,6 @@ class Services(
     )
 
     val keyValueRepository = KeyValueRepository(dataSource)
-    val sergDokumentRepository = SergDokumentRepository(dataSource)
-    val avvikRepository = AvvikRepository(
-        dataSource = dataSource,
-        adminDataSource = DataSourceConfiguration.createDatasource(
-            config.database.jdbcUrl,
-            config.database.adminCredential
-        )
-    )
 
     private val sergHttpClient = OkHttpClient.Builder()
         .readTimeout(30.seconds)
@@ -177,18 +164,6 @@ class Services(
         ),
     )
 
-    val formueobjektSyncServiceOld = FormuesobjektSyncServiceOld(
-        dataSource = dataSource,
-        formueobjektApi = formueobjektApi,
-    )
-    val formueobjektSyncJobOld = FormueobjektSyncJobOld(
-        syncService = formueobjektSyncServiceOld,
-        config = FormueobjektSyncJobOld.Config(
-            antall = 10,
-            interval = 60.seconds,
-        ),
-    )
-
     val timers = mutableListOf<Timer>()
 
     private data class HendelserStatus(
@@ -218,14 +193,6 @@ class Services(
         return HendelserStatus(startIDag, naverendeSekvensnummer)
     }
 
-    private suspend fun antallJobberMedStatus(status: SergDokumentStatus): Long {
-        return runCatching {
-            sergDokumentRepository.tellEtterStatus(status)
-        }.fold(
-            onSuccess = { it },
-            onFailure = { -99 },
-        )
-    }
 
     init {
         val dbReporter = SelftestGenerator.Reporter("database", critical = true)
@@ -239,23 +206,6 @@ class Services(
 
         timers += refreshingGauge("sync_hendelser_lag", period = 1.minutes) {
             hendelserStatus.lag()
-        }
-        timers += refreshingGauge("sync_hendeler_pending", period = 1.minutes) {
-            antallJobberMedStatus(SergDokumentStatus.KREVER_SYNKRONISERING)
-        }
-        timers += refreshingGauge("serg_dokument_feil", period = 1.minutes) {
-            antallJobberMedStatus(SergDokumentStatus.FEIL)
-        }
-        timers += refreshingGauge("antall_avvik", period = 5.minutes) {
-            avvikRepository.antallAvvik()
-        }
-        timers += fixedRateTimer(
-            name = "rekalkulerer avvik",
-            daemon = true,
-            initialDelay = 1.minutes.inWholeMilliseconds,
-            period = 60.minutes.inWholeMilliseconds
-        ) {
-            avvikRepository.oppdaterAvvik()
         }
 
         timers += fixedRateTimer(
@@ -308,18 +258,6 @@ class Services(
         SelftestGenerator.Metadata("Sync hendeler lagg") {
             runBlocking {
                 hendelserStatus.lag().toString()
-            }
-        }
-
-        SelftestGenerator.Metadata("Antall som krever synkronisering") {
-            runBlocking {
-                antallJobberMedStatus(SergDokumentStatus.KREVER_SYNKRONISERING).toString()
-            }
-        }
-
-        SelftestGenerator.Metadata("Antall som har feilet") {
-            runBlocking {
-                antallJobberMedStatus(SergDokumentStatus.FEIL).toString()
             }
         }
     }
