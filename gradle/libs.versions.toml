@@ -4,7 +4,7 @@
 
 [versions]
 kotlin = "2.5.0"
-kotlinxDatetime = "0.8.0"
+kotlinxDatetime = "0.9.1"
 kotlinxSerializationJSON = "1.13.0"
 kotlinxCoroutines = "1.11.0"
 ktorVersion = "3.6.3"
