@@ -20,7 +20,7 @@ mockk="1.14.13"
 testcontainersVersion = "1.21.4"
 prometheusVersion = "1.18.1"
 hikariVersion = "7.1.0"
-heimdallCommonVersion = "1.2026.12.15-08.13-528d027"
+heimdallCommonVersion = "1.2026.12.22-08.45-6d46130"
 kafkaLightVersion = "2026.12.22-09.30-3d33cf6"
 
 [libraries]
